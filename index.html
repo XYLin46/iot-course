@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noimageindex,nosnippet">
+<title>物聯網概論與實作</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c2336;color:#f5f8fa;font:18px/1.6 "Times New Roman","Microsoft JhengHei",serif}main{width:min(1120px,92%);margin:auto}header,footer,a,button{display:flex;align-items:center;justify-content:space-between;gap:12px}header,footer{height:68px}a,button{color:inherit;text-decoration:none;background:none;border:0;font:inherit;cursor:pointer}small,b{color:#71ded1}article{display:grid;grid-template-columns:1fr 43%;align-items:center;min-height:72vh;gap:6%}h1{font-size:clamp(30px,4.5vw,66px);line-height:1.25;margin:22px 0}p{color:#c3d6e1;max-width:27em}.cta{background:#73e0cf;color:#102d49;font-weight:bold;width:fit-content;padding:12px 24px;margin-top:34px;border-radius:5px}article img{width:100%;filter:drop-shadow(0 25px 24px #0005)}nav{display:grid;grid-template-columns:1fr 1fr;gap:0 5%;margin-bottom:48px}nav a{padding:19px 0;border-bottom:1px solid #365063}nav span{flex:1}a:hover,button:hover{color:#71ded1}.cta:hover{background:white;color:#102d49}section{position:relative;touch-action:pan-y pinch-zoom}section img{display:block;width:100%;aspect-ratio:16/9}section button{position:absolute;top:0;height:100%;width:50%;color:#007972;font-size:32px;padding:0 4px}section button:last-child{right:0;justify-content:end}section button:hover{background:#00797208;color:#0c2336}.read{width:min(100%,(100dvh - 136px)*16/9)}.read header,.read footer{padding:0 10px;font-size:16px}
+@media(max-width:760px){article,nav{grid-template-columns:1fr}article img{grid-row:1;width:55%;margin:auto}article{gap:10px;padding:24px 0}nav a{font-size:16px}section button{font-size:18px;padding:0}.read header,.read footer{font-size:14px}header{font-size:16px}}
+@media(orientation:landscape) and (max-height:550px){.read{width:min(100%,(100dvh - 36px)*16/9)}.read header{display:none}.read footer{height:36px}}
+select{background:#102d49;color:white;font:inherit;border:1px solid #50677a;padding:2px 8px;border-radius:4px}</style>
+<main></main><script src="data.js"></script><script>
+const m=document.querySelector('main'),num=i=>String(i).padStart(2,'0')
+let turn=()=>{}
+function show(){
+let [route,v]=location.hash.slice(1).split('/'),i=Number(route),p=Number(v)
+turn=()=>{};m.className=''
+let head='<header><a href="#">物聯網概論與實作</a><small>課程講義</small></header>'
+if(!route)m.innerHTML=head+'<article><div><b>課程介紹　 /　10 章　／　342 頁</b><h1>物聯網概論與實作</h1><p>從 Arduino 的第一盞燈開始，學習讀取感測器、傳送資料，最後完成一座教室溫溼度監測站。</p><a class="cta" href="#menu">進入課程　 →</a></div><img src="board.png" alt="Arduino 開發板"></article>'
+else if(!Number.isInteger(p)||!chapters[i]||p<1||p>chapters[i][1])m.innerHTML=head+'<h1>課程章節</h1><nav>'+chapters.map(([name,n],k)=>'<a href="#'+k+'/1"><b>'+num(k)+'</b><span>'+name+'</span><small>'+n+' 頁　›</small></a>').join('')+'</nav>'
+else{
+let [name,n]=chapters[i],id=chapters.slice(0,i).reduce((a,b)=>a+b[1],p)
+m.className='read'
+m.innerHTML='<header><a href="#menu">‹ 章節目錄</a><span>'+num(i)+'　'+name+'</span></header><section><img draggable="false" src="'+id+'.png" alt="'+name+' 第 '+p+' 頁"><button aria-label="上一頁">‹</button><button aria-label="下一頁">›</button></section><footer><button>'+(p>1?'上一頁':i?'上一章':'目錄')+'</button><select aria-label="跳至頁面" onchange="location.hash=this.value">'+Array.from({length:n},(_,x)=>'<option value="'+i+'/'+(x+1)+'" '+(p===x+1?'selected':'')+'>'+(x+1)+' / '+n+'</option>').join('')+'</select><button>'+(p<n?'下一頁':i<10?'下一章':'回目錄')+'</button></footer>'
+turn=d=>{let j=i,k=p+d;if(k<1)k=chapters[--j]?.[1];else if(k>n){j++;k=1}location.hash=chapters[j]?j+'/'+k:'menu'}
+m.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>turn(k%2?1:-1))
+let s=m.querySelector('section'),start
+s.ontouchstart=e=>start=e.touches.length===1?e.touches[0]:null
+s.ontouchend=e=>{if(!start)return;let t=e.changedTouches[0],x=t.clientX-start.clientX,y=t.clientY-start.clientY;if(Math.abs(x)>40&&Math.abs(x)>Math.abs(y)*1.4){e.preventDefault();turn(x<0?1:-1)}}
+}
+scrollTo(0,0)
+}
+onhashchange=show;onkeydown=e=>{if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1);if(e.key==='Escape')location.hash='menu'};show()
+</script></html>
